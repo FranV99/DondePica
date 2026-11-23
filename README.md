@@ -20,8 +20,14 @@ Hecho con **Vite + React + Leaflet**. Código con licencia **MIT** y datos con l
 - 📜 **Consultar la normativa** de las 15 comunidades autónomas peninsulares.
 - 🚦 **Ver las zonas de pesca**: refugios (pesca prohibida), tramos libres o sin muerte y zonas
   controladas o cotos, en el mapa y en la ficha de cada masa de agua.
-- 🤝 **Contribuir** desde la propia aplicación: el botón *Contribuir* abre un issue de GitHub ya
-  rellenado, o te deja enviarlo por correo o copiar el texto.
+- 🤝 **Contribuir** desde la propia aplicación: capturas con foto, peces que faltan, masas de agua
+  y trucos de pesca. Con cuenta se envían directamente y se revisan en el panel de gestión.
+- ⭐ **Guardar favoritos** y seguir tus aportaciones desde tu perfil (con cuenta).
+- 🛠️ **Gestionar** aportaciones, especies, señuelos, cebos y usuarios (moderadores y administradores).
+
+La web tiene una **portada** (`/`) que explica el proyecto, el **visor** (`/mapa`), el acceso
+(`/entrar`, `/registro`), el **perfil** (`/perfil`) y la **gestión** (`/admin`). El visor se usa
+sin cuenta; para contribuir y guardar favoritos hay que registrarse.
 
 ## Arrancarlo
 
@@ -34,6 +40,13 @@ npm run dev        # http://localhost:5173
 
 En Windows con PowerShell usa `npm.cmd` en lugar de `npm`. Para la versión publicable:
 `npm run build` (carpeta `dist/`).
+
+### Cuentas y gestión
+
+Las cuentas, las aportaciones con foto y la gestión funcionan con [Supabase](https://supabase.com)
+(gratis). Sigue [SUPABASE.md](SUPABASE.md). Para probarlo todo sin Supabase, crea un archivo
+`.env` con `VITE_MODO_DEMO=1`: los datos se guardan en tu navegador y la primera cuenta que crees
+es administradora. Sin ninguna de las dos cosas, el visor funciona igual pero sin cuentas.
 
 ### Antes de publicarlo
 
@@ -100,6 +113,10 @@ src/
   lib/contribuir.js    repositorio, correo y plantillas de aportación
   components/          Navbar, PanelLateral, MapView, PanelInfo, FichaEspecie, Contribuir…
   lib/zonas.js         carga de las zonas de pesca y relación con cada masa de agua
+  lib/api.js           cuentas y datos compartidos (Supabase, modo de prueba o sin cuentas)
+  lib/remoto.js        aplica al visor los cambios hechos desde la gestión
+  paginas/             portada, acceso, perfil y gestión
+supabase/              esquema de la base de datos y función de avisos (correo y GitHub)
 scripts/               descarga de masas de agua (IGN), zonas de pesca y fotos de cebos
 ```
 

@@ -46,10 +46,41 @@ export async function cargarIndice() {
 export const todasGeneradas = () => generadas
 export const masaPorId = (id) => REV_POR_ID.get(id) || genPorId.get(id) || null
 
+// ───────── citas de la comunidad ─────────
+// Peces añadidos desde la gestión a partir de las aportaciones (con su foto). Se suman a los que
+// ya tiene cada masa de agua, tanto en su panel como en «dónde vive» cada especie.
+let citasPorMasa = new Map() // masa_id → [cita]
+export function setCitas(filas = []) {
+  citasPorMasa = new Map()
+  for (const c of filas) {
+    if (!c?.masa_id || !ESPECIES_POR_ID[c.especie_id]) continue
+    if (!citasPorMasa.has(c.masa_id)) citasPorMasa.set(c.masa_id, [])
+    citasPorMasa.get(c.masa_id).push(c)
+  }
+  for (const l of citasPorMasa.values()) l.sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || '')))
+  cacheEspecie.clear()
+}
+/** Citas (con foto o sin ella) de una masa de agua, de la más reciente a la más antigua */
+export const citasDeMasa = (id) => citasPorMasa.get(id) || []
+const notaCita = (c) => `Añadida por la comunidad${c.autor ? ` (${c.autor}${c.fecha ? `, ${c.fecha}` : ''})` : ''}${c.nota ? `: ${c.nota}` : '.'}`
+
 /** Especies de una masa: [{...ficha, notaLocal}] y avisos */
 const cacheAuto = new Map()
 export function especiesDeMasa(m) {
   if (!m) return { especies: [], avisos: [] }
+  const base = especiesBase(m)
+  const citas = citasDeMasa(m.id)
+  if (!citas.length) return base
+  const ya = new Set(base.especies.map((e) => e.id))
+  const extra = []
+  for (const c of citas) {
+    if (ya.has(c.especie_id)) continue
+    ya.add(c.especie_id)
+    extra.push({ ...ESPECIES_POR_ID[c.especie_id], notaLocal: notaCita(c), deComunidad: true })
+  }
+  return { ...base, especies: [...base.especies, ...extra] }
+}
+function especiesBase(m) {
   if (m.revisada) {
     const especies = m.especies
       .map((e) => {
@@ -70,7 +101,9 @@ export function especiesDeMasa(m) {
 
 /** Ids de las especies de una masa (rápido, para filtrar) */
 function idsEspecies(m) {
-  return m.revisada ? especieIds(m) : especiesAuto(m).especies.map((e) => e.id)
+  const ids = m.revisada ? especieIds(m) : especiesAuto(m).especies.map((e) => e.id)
+  const citas = citasPorMasa.get(m.id)
+  return citas ? [...new Set([...ids, ...citas.map((c) => c.especie_id)])] : ids
 }
 
 /** Índice especie -> Set(ids de masas), calculado de una vez para todo el catálogo */

@@ -138,3 +138,18 @@ export const IcoAtras = (p) => (
 export const IcoLupa = (p) => (
   <svg {...base} {...p}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5" /></svg>
 )
+export const IcoSubirFoto = (p) => (
+  <svg {...base} {...p}><rect x="3" y="5" width="18" height="15" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-7 7" /><path d="M17 2v6M14 5l3-3 3 3" /></svg>
+)
+export const IcoDescargar = (p) => (
+  <svg {...base} {...p}><path d="M12 4v11M7 10l5 5 5-5" /><path d="M5 20h14" /></svg>
+)
+export const IcoCompartir = (p) => (
+  <svg {...base} {...p}><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6" /></svg>
+)
+export const IcoUsuarios = (p) => (
+  <svg {...base} {...p}><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><path d="M16 4.5a3 3 0 0 1 0 6M18 14.3c1.8.9 3 2.9 3 5.2" /></svg>
+)
+export const IcoEstrella = ({ llena, ...p }) => (
+  <svg {...base} {...p}><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" fill={llena ? 'currentColor' : 'none'} /></svg>
+)

@@ -12,15 +12,23 @@ panel de cada masa de agua). Elige qué quieres aportar, rellena el formulario y
 - **Abrir issue en GitHub**: se abre un issue ya rellenado (necesitas una cuenta gratuita).
 - **Enviar por correo** o **copiar el texto**, si no usas GitHub.
 
+**Fotos.** En casi todas las aportaciones puedes subir una foto. La aplicación la prepara en tu
+navegador: la reduce a 1600 px y le quita la ubicación GPS y los datos de la cámara. GitHub no deja
+adjuntar archivos desde un enlace, así que al pulsar *Copiar foto y abrir GitHub* la foto se copia
+al portapapeles y solo tienes que pegarla (Ctrl+V) en la descripción del issue. Por correo, en el
+móvil se adjunta con el menú de compartir; en el ordenador se descarga para que la adjuntes. Al
+enviarla aceptas publicarla con licencia CC BY 4.0, con tu nombre como autor.
+
 Qué puedes aportar:
 
 | Aportación | Qué incluir |
 | --- | --- |
+| 📸 Tu captura | Foto del pez, especie, masa de agua o zona de pesca y fecha |
 | 🐟 Un pez que falta o sobra | Masa de agua, especie, fecha y, si puedes, una foto o cita (iNaturalist, un estudio…) |
 | 💧 Una masa de agua nueva | Nombre, municipio o coordenadas y qué peces hay |
 | 🎣 Un truco o técnica | Equipo, cebo o señuelo, dónde y cuándo funciona |
 | 📜 Normativa | Enlace a la orden o boletín oficial y qué ha cambiado |
-| 📷 Una foto libre | Súbela a Wikimedia Commons o iNaturalist (CC BY o CC BY-SA) y pega el enlace |
+| 📷 Una foto libre | Tu foto de un pez, cebo o señuelo (o el enlace a una con licencia libre) |
 | 💡 Ideas y errores | Qué hiciste, qué esperabas y qué pasó |
 
 ## Programando

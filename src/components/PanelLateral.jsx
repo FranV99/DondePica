@@ -8,6 +8,7 @@ import FotoEspecie from './FotoEspecie.jsx'
 import { IcoAbajo, IcoCerrar, IcoPin, IcoReiniciar, IcoTipo } from './Iconos.jsx'
 import { svgInsignia } from '../lib/iconosMapa.js'
 import Plegable from './Plegable.jsx'
+import BotonFavorito from './BotonFavorito.jsx'
 import { CALENDARIO, TECNICAS } from '../data/tecnicas.js'
 import { CATEGORIAS_ZONA, COLOR_ZONA, ORDEN_ZONA } from '../lib/zonas.js'
 
@@ -467,6 +468,7 @@ function TabEspecies({ especie, verEspecieEnMapa, abrirFicha, catalogo, region }
                   )}
                 </span>
               </button>
+              <BotonFavorito tipo="especie" refId={e.id} nombre={e.comun} className="sobre-foto mini" />
               <button
                 className={`le-info ${e.id === especie ? 'on' : ''}`}
                 onClick={() => verEspecieEnMapa(e.id === especie ? null : e.id)}

@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react'
 import { norm } from '../lib/util.js'
 import { FOTOS_CEBOS } from '../data/fotosCebos.js'
+import { CEBOS_EXTRA } from '../lib/remoto.js'
+import { IcoLupa } from './Iconos.jsx'
+import VisorFoto from './VisorFoto.jsx'
 
 // fotos descargadas con "npm run cebos" (public/img/cebos/locales.json): se usan antes que las de internet
 let locales = null
@@ -17,7 +20,9 @@ function useLocales() {
   }, [l])
   return l
 }
-const urlDe = (tipo, l) => (l?.[tipo] ? `${import.meta.env.BASE_URL}img/cebos/${l[tipo]}` : FOTOS_CEBOS[tipo]?.url)
+// la foto descargada se usa salvo que se haya cambiado desde la gestión
+const urlDe = (tipo, l) =>
+  l?.[tipo] && !FOTOS_CEBOS[tipo]?.editado ? `${import.meta.env.BASE_URL}img/cebos/${l[tipo]}` : FOTOS_CEBOS[tipo]?.url
 
 // palabra clave del texto -> ilustración (el orden importa: lo más concreto primero)
 const REGLAS = [
@@ -58,6 +63,8 @@ const REGLAS = [
 /** Ilustración para un texto de cebo o señuelo (o null si no hay ninguna) */
 function cebo(texto) {
   const t = norm(texto)
+  const extra = CEBOS_EXTRA.find((c) => t.includes(c.clave))
+  if (extra && FOTOS_CEBOS[extra.id]) return extra.id
   const r = REGLAS.find(([re]) => re.test(t))
   return r ? r[1] : null
 }
@@ -71,23 +78,48 @@ function partes(texto) {
 /** Cuadrícula de cebos o señuelos con su foto */
 export function GaleriaCebos({ textos }) {
   const l = useLocales()
+  const [grande, setGrande] = useState(null) // { foto, nombre, detalle }
   return (
-    <ul className="cebos">
-      {textos.map((t) => {
-        const tipo = cebo(t)
-        const foto = tipo && FOTOS_CEBOS[tipo]
-        const [nombre, detalle] = partes(t)
-        return (
-          <li key={t} title={foto ? `${t}\nFoto: ${foto.autor} · ${foto.licencia} (Wikimedia Commons)` : t}>
-            <div className="cebo-marco">
-              {foto ? <FotoCebo src={urlDe(tipo, l)} alt={nombre} /> : <span className="cebo-sin">Sin foto</span>}
-            </div>
-            <span className="cebo-nombre">{nombre}</span>
-            {detalle && <span className="cebo-detalle">{detalle}</span>}
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      <ul className="cebos">
+        {textos.map((t) => {
+          const tipo = cebo(t)
+          const foto = tipo && FOTOS_CEBOS[tipo]
+          const [nombre, detalle] = partes(t)
+          return (
+            <li key={t} title={foto ? `${t}\nFoto: ${foto.autor} · ${foto.licencia} (Wikimedia Commons)` : t}>
+              {foto ? (
+                <button
+                  type="button"
+                  className="cebo-marco ampliable"
+                  onClick={() => setGrande({ foto: { ...foto, url: urlDe(tipo, l) }, nombre, detalle })}
+                  aria-label={`Ver en grande: ${nombre}`}
+                >
+                  <FotoCebo src={urlDe(tipo, l)} alt={nombre} />
+                  <span className="cebo-lupa" aria-hidden>
+                    <IcoLupa width={14} height={14} />
+                  </span>
+                </button>
+              ) : (
+                <div className="cebo-marco">
+                  <span className="cebo-sin">Sin foto</span>
+                </div>
+              )}
+              <span className="cebo-nombre">{nombre}</span>
+              {detalle && <span className="cebo-detalle">{detalle}</span>}
+            </li>
+          )
+        })}
+      </ul>
+      {grande && (
+        <VisorFoto
+          foto={grande.foto}
+          titulo={grande.nombre}
+          subtitulo={grande.detalle || 'Cebo o señuelo'}
+          cerrar={() => setGrande(null)}
+        />
+      )}
+    </>
   )
 }
 
@@ -105,7 +137,14 @@ function FotoCebo({ src, alt }) {
 
 /** Créditos de las fotos de cebos que aparecen en una lista de modalidades */
 export function CreditosCebos({ modalidades }) {
-  const tipos = [...new Set(modalidades.flatMap((m) => [...(m.senuelos || []), ...(m.cebos || [])]).map(cebo).filter(Boolean))]
+  const tipos = [
+    ...new Set(
+      modalidades
+        .flatMap((m) => [...(m.senuelos || []), ...(m.cebos || [])])
+        .map(cebo)
+        .filter(Boolean),
+    ),
+  ]
   if (!tipos.length) return null
   return (
     <details className="cebos-creditos">

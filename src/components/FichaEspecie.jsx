@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { ESPECIES_POR_ID, ORIGENES } from '../data/especies.js'
 import { FOTOS, FOTOS_VARIEDADES } from '../data/fotos.js'
 import { CALENDARIO, TECNICAS, NO_PESCABLE } from '../data/tecnicas.js'
@@ -13,6 +12,8 @@ import { masaPorId, masasConEspecie } from '../lib/catalogo.js'
 import { comunidadesConEspecie, reglaEspecie } from '../lib/normativa.js'
 import FotoEspecie from './FotoEspecie.jsx'
 import Plegable from './Plegable.jsx'
+import BotonFavorito from './BotonFavorito.jsx'
+import VisorFoto from './VisorFoto.jsx'
 import { IcoAbajo, IcoAportar, IcoCerrar, IcoLupa, IcoPin } from './Iconos.jsx'
 
 // llamada a contribuir al pie de cada pestaña
@@ -180,41 +181,6 @@ function MiniMapa({ regiones, conjunto, onClick }) {
 }
 
 /** Foto a pantalla completa (se cierra con clic, Escape o el botón) */
-function VisorFoto({ foto, titulo, subtitulo, cerrar }) {
-  // versión más grande en iNaturalist; en Commons se pide una miniatura mayor
-  const url = foto.url.replace(/\/(medium|small)\.(jpe?g|png)/i, '/large.$2').replace(/\/\d+px-/, '/1280px-')
-  const [src, setSrc] = useState(url)
-  useEffect(() => {
-    const onKey = (ev) => {
-      if (ev.key !== 'Escape') return
-      ev.stopImmediatePropagation()
-      cerrar()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [cerrar])
-  // se dibuja en <body>: dentro de la carpeta (que tiene sombra con filter) «fixed» no ocuparía toda la pantalla
-  return createPortal(
-    <div className="visor-foto" role="dialog" aria-label={`Foto de ${titulo}`} onClick={cerrar}>
-      <button className="visor-cerrar" onClick={cerrar} aria-label="Cerrar foto">
-        <IcoCerrar />
-      </button>
-      <figure onClick={(ev) => ev.stopPropagation()}>
-        <img src={src} alt={`${titulo} (${subtitulo})`} onError={() => src !== foto.url && setSrc(foto.url)} />
-        <figcaption>
-          <b>{titulo}</b> <i>{subtitulo}</i>
-          <span>
-            Foto: {foto.autor} ·{' '}
-            <a href={foto.fuente} target="_blank" rel="noreferrer">
-              {foto.licencia}
-            </a>
-          </span>
-        </figcaption>
-      </figure>
-    </div>,
-    document.body,
-  )
-}
 
 function Informacion({ e, masas, total, conjunto, regiones, setEspecie, setSeleccion, cerrar, aporte }) {
   const exotica = e.origen === 'exotica' || e.origen === 'invasora'
@@ -274,7 +240,10 @@ function Informacion({ e, masas, total, conjunto, regiones, setEspecie, setSelec
         </svg>
       </div>
       <header className="fi-cabecera ficha-datos">
-        <h2>{e.comun}</h2>
+        <div className="fi-titulo-fila">
+          <h2>{e.comun}</h2>
+          <BotonFavorito tipo="especie" refId={e.id} nombre={e.comun} className="en-ficha" />
+        </div>
         <p className="ficha-cient">{e.cientifico}</p>
         <span className={`sello-origen origen-${e.origen}`} style={{ '--c': ORIGENES[e.origen].color }}>
           {ETIQUETA_ORIGEN[e.origen]}

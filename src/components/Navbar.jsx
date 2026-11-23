@@ -5,6 +5,8 @@ import { ESPECIES, ORIGENES, textoEspecie } from '../data/especies.js'
 import { TIPOS, norm } from '../lib/util.js'
 import { IcoAportar, IcoBuscar, IcoGithub, IcoInfo, IcoMenu, Logo } from './Iconos.jsx'
 import { PROYECTO } from '../lib/contribuir.js'
+import { Link } from 'react-router-dom'
+import { MenuCuenta } from './Cabecera.jsx'
 
 // otros nombres con los que se buscan las comunidades autónomas
 const OTROS_NOMBRES = {
@@ -126,13 +128,13 @@ function Buscador({ onMasa, onEspecie, onLocalidad, onCcaa, listaCcaa = [], regi
   )
 }
 
-export default function Navbar({ onMenu, onMasa, onEspecie, onLocalidad, onCcaa, listaCcaa, onInicio, onAcerca, onContribuir, region }) {
+export default function Navbar({ onMenu, onMasa, onEspecie, onLocalidad, onCcaa, listaCcaa, onAcerca, onContribuir, region }) {
   return (
     <nav className="navbar">
       <button className="btn-menu" onClick={onMenu} aria-label="Mostrar u ocultar el panel">
         <IcoMenu />
       </button>
-      <button className="marca" onClick={onInicio} title="Volver a la vista inicial">
+      <Link className="marca" to="/" title="Ir a la portada de DóndePica">
         <Logo className="marca-icono" />
         <span className="marca-textos">
           <span className="marca-logo">
@@ -140,7 +142,7 @@ export default function Navbar({ onMenu, onMasa, onEspecie, onLocalidad, onCcaa,
           </span>
           <span className="marca-titulo">{PROYECTO.lema}</span>
         </span>
-      </button>
+      </Link>
       <Buscador onMasa={onMasa} onEspecie={onEspecie} onLocalidad={onLocalidad} onCcaa={onCcaa} listaCcaa={listaCcaa} region={region} />
       <div className="nav-acciones">
         <a className="btn-redondo-rojo" href={PROYECTO.repo} target="_blank" rel="noreferrer" title="Código abierto en GitHub" aria-label="Código abierto en GitHub">
@@ -152,6 +154,7 @@ export default function Navbar({ onMenu, onMasa, onEspecie, onLocalidad, onCcaa,
         <button className="btn-contribuir" onClick={() => onContribuir()}>
           <IcoAportar /> <span>Contribuir</span>
         </button>
+        <MenuCuenta claro />
       </div>
     </nav>
   )

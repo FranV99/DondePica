@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import MapView from './components/MapView.jsx'
-import { CENTRO, MAPAS_BASE } from './lib/mapas.js'
+import { MAPAS_BASE } from './lib/mapas.js'
 import Navbar from './components/Navbar.jsx'
 import PanelLateral from './components/PanelLateral.jsx'
 import PanelInfo, { PanelZona } from './components/PanelInfo.jsx'
@@ -358,6 +359,27 @@ export default function App() {
   const zonaAbierta = zonaPulsada && zonaPulsada.masaId && zonaPulsada.masaId === seleccion ? zonaPulsada.z.id : null
   const zonaSuelta = zonaPulsada && !zonaPulsada.masaId && !seleccion ? zonaPulsada.z : null
 
+  // enlaces directos desde el perfil o compartidos: /mapa?masa=…, ?especie=…, ?zona=…
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (!catalogo.listo) return
+    const masaId = params.get('masa')
+    const especieId = params.get('especie')
+    const zonaId = params.get('zona')
+    if (!masaId && !especieId && !zonaId) return
+    if (masaId && masaPorId(masaId)) elegirMasa(masaId)
+    if (especieId && ESPECIES_POR_ID[especieId]) setFicha(especieId)
+    if (zonaId)
+      cargarZonas().then((idx) => {
+        const z = idx?.porId.get(zonaId)
+        if (!z) return
+        setZonasIdx(idx)
+        pulsarZona(z)
+        verZona(z)
+      })
+    setParams({}, { replace: true })
+  }, [catalogo.listo, params, setParams, elegirMasa, pulsarZona, verZona])
+
   const propsZonas = useMemo(
     () => ({
       tipos: zonasTipos,
@@ -439,11 +461,6 @@ export default function App() {
     setEspecie(null)
     setReinicio((n) => n + 1) // también vacía los filtros propios de la lista de especies
   }
-  const inicio = () => {
-    setSeleccion(null)
-    setLugar(null)
-    mapa?.flyTo(CENTRO, 6, { duration: 0.8 })
-  }
 
   useEffect(() => {
     const onKey = (e) => {
@@ -460,7 +477,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Navbar region={region} onMenu={() => setPanel(!panel)} onMasa={elegirMasa} onEspecie={setFicha} onLocalidad={elegirLocalidad} onCcaa={elegirCcaa} listaCcaa={listaCcaa} onInicio={inicio} onAcerca={() => setAcerca(true)} onContribuir={(ini) => setContribuir(ini || {})} />
+      <Navbar region={region} onMenu={() => setPanel(!panel)} onMasa={elegirMasa} onEspecie={setFicha} onLocalidad={elegirLocalidad} onCcaa={elegirCcaa} listaCcaa={listaCcaa} onAcerca={() => setAcerca(true)} onContribuir={(ini) => setContribuir(ini || {})} />
       {lugar?.error && (
         <button className="aviso-flotante" onClick={() => setLugar(null)}>
           {lugar.error} <IcoCerrar width={14} height={14} />
@@ -606,6 +623,7 @@ export default function App() {
             grande={infoGrande}
             setGrande={setInfoGrande}
             contribuir={() => setContribuir({ tipo: 'especie-masa', masa: masa.nombre, contexto: `masa ${masa.id}` })}
+            compartirCaptura={() => setContribuir({ tipo: 'captura', masa: zonaAbierta ? `${masa.nombre} (${zonasIdx?.porId?.get(zonaAbierta)?.nom || ''})` : masa.nombre, contexto: `masa ${masa.id}` })}
             zonas={zonasMasa}
             zonasIdx={zonasIdx || null}
             verZona={verZona}
@@ -626,6 +644,7 @@ export default function App() {
             setGrande={setInfoGrande}
             verZona={verZona}
             contribuir={() => setContribuir({ tipo: 'masa', masa: zonaSuelta.rio || zonaSuelta.nom, contexto: `zona de pesca ${zonaSuelta.id} sin masa de agua en el catálogo` })}
+            compartirCaptura={() => setContribuir({ tipo: 'captura', masa: zonaSuelta.nom || zonaSuelta.rio, contexto: `zona de pesca ${zonaSuelta.id}` })}
           />
         )}
       </main>

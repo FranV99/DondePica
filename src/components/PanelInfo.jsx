@@ -3,11 +3,14 @@ import { ORIGENES } from '../data/especies.js'
 import MedidorUICN from './MedidorUICN.jsx'
 import { CUENCAS } from '../data/masas.js'
 import { TIPOS } from '../lib/util.js'
-import { especiesDeMasa, regionesDeMasa } from '../lib/catalogo.js'
+import { citasDeMasa, especiesDeMasa, regionesDeMasa } from '../lib/catalogo.js'
+import { ESPECIES_POR_ID } from '../data/especies.js'
+import VisorFoto from './VisorFoto.jsx'
 import FotoEspecie from './FotoEspecie.jsx'
 import Plegable from './Plegable.jsx'
+import BotonFavorito from './BotonFavorito.jsx'
 import { CATEGORIAS_ZONA, COLOR_ZONA, ORDEN_ZONA } from '../lib/zonas.js'
-import { IcoAportar, IcoArea, IcoCerrar, IcoCuenca, IcoDocumento, IcoExpandir, IcoGota, IcoInfo, IcoMas, IcoMenos, IcoMontana, IcoPin, IcoRegla, IcoSubcuenca, IcoTipo } from './Iconos.jsx'
+import { IcoAportar, IcoArea, IcoCamara, IcoCerrar, IcoCuenca, IcoDocumento, IcoExpandir, IcoGota, IcoInfo, IcoMas, IcoMenos, IcoMontana, IcoPin, IcoRegla, IcoSubcuenca, IcoTipo } from './Iconos.jsx'
 
 const ORDEN = ['endemica', 'nativa', 'exotica', 'invasora']
 const esExotica = (e) => e.origen === 'exotica' || e.origen === 'invasora'
@@ -49,7 +52,9 @@ function TarjetaEspecie({ e, activa, onFicha, onDistribucion }) {
         <span className="tarjeta-origen" style={{ background: ORIGENES[e.origen].color }}>
           {ORIGENES[e.origen].label}
         </span>
+        {e.deComunidad && <span className="tarjeta-comunidad">Aportada por la comunidad</span>}
       </button>
+      <BotonFavorito tipo="especie" refId={e.id} nombre={e.comun} className="sobre-foto" />
       <div className="tarjeta-cuerpo">
         <h4>{e.comun}</h4>
         <div className="tarjeta-cient">{e.cientifico}</div>
@@ -90,6 +95,45 @@ function TarjetaEspecie({ e, activa, onFicha, onDistribucion }) {
 }
 
 const PLURAL_ZONA = { r: 'refugios', l: 'libres / sin muerte', c: 'controladas' }
+
+/** Fotos de capturas de la comunidad en esta masa de agua */
+function CapturasComunidad({ masa, onEspecie }) {
+  const [ver, setVer] = useState(null)
+  const fotos = citasDeMasa(masa.id).filter((c) => c.foto_url && ESPECIES_POR_ID[c.especie_id])
+  if (!fotos.length) return null
+  return (
+    <div className="pi-capturas">
+      <h4 className="pi-subtitulo">Capturas de la comunidad</h4>
+      <ul>
+        {fotos.map((c) => {
+          const e = ESPECIES_POR_ID[c.especie_id]
+          return (
+            <li key={c.id}>
+              <button className="pc-foto" onClick={() => setVer(c)} title="Ver la foto en grande">
+                <img src={c.foto_url} alt={`${e.comun} en ${masa.nombre}`} loading="lazy" />
+              </button>
+              <button className="pc-pie" onClick={() => onEspecie(e.id)} title={`Ficha de ${e.comun}`}>
+                <b>{e.comun}</b>
+                <small>
+                  {c.autor || 'Comunidad'}
+                  {c.fecha ? ` · ${c.fecha}` : ''}
+                </small>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {ver && (
+        <VisorFoto
+          foto={{ url: ver.foto_url, autor: ver.autor || 'Comunidad DóndePica', licencia: 'CC BY 4.0', fuente: 'https://creativecommons.org/licenses/by/4.0/deed.es' }}
+          titulo={ESPECIES_POR_ID[ver.especie_id].comun}
+          subtitulo={`${masa.nombre}${ver.nota ? ` · ${ver.nota}` : ''}`}
+          cerrar={() => setVer(null)}
+        />
+      )}
+    </div>
+  )
+}
 
 /** Zonas de pesca de la masa: refugios, tramos libres o sin muerte y zonas controladas */
 function ZonasMasa({ zonas, idx, comunidadesMasa, verZona, contribuir, nombre, zonaAbierta = null, alAbrirZona }) {
@@ -206,7 +250,7 @@ function ZonasMasa({ zonas, idx, comunidadesMasa, verZona, contribuir, nombre, z
   )
 }
 
-export default function PanelInfo({ masa, cerrar, especie, setEspecie, abrirFicha, plegado, setPlegado, grande, setGrande, region, todasRegiones, listaCcaa, contribuir, zonas = [], zonasIdx, verZona, contribuirNormativa, zonaAbierta, alAbrirZona }) {
+export default function PanelInfo({ masa, cerrar, especie, setEspecie, abrirFicha, plegado, setPlegado, grande, setGrande, region, todasRegiones, listaCcaa, contribuir, zonas = [], zonasIdx, verZona, contribuirNormativa, zonaAbierta, alAbrirZona, compartirCaptura }) {
   const [filtro, setFiltro] = useState('') // '', 'autoctonas', 'exoticas'
   const { especies, avisos } = useMemo(() => especiesDeMasa(masa), [masa])
   // comunidades autónomas por las que pasa (solo se calcula con una comunidad elegida)
@@ -255,7 +299,10 @@ export default function PanelInfo({ masa, cerrar, especie, setEspecie, abrirFich
       {!plegado && (
         <div className="pi-contenido">
           <div className="pi-masa">
-            <h3 className="pi-titulo" style={{ '--c': CUENCAS[masa.cuenca] }}>{masa.nombre}</h3>
+            <div className="pi-titulo-fila">
+              <h3 className="pi-titulo" style={{ '--c': CUENCAS[masa.cuenca] }}>{masa.nombre}</h3>
+              <BotonFavorito tipo="masa" refId={masa.id} nombre={masa.nombre} />
+            </div>
             <dl className="pi-datos" style={{ '--cols': Math.ceil(datos.length / 2) }}>
               {datos.map((x) => (
                 <div key={x.clave} className="pi-dato">
@@ -299,6 +346,8 @@ export default function PanelInfo({ masa, cerrar, especie, setEspecie, abrirFich
             ))}
           </div>
 
+          <CapturasComunidad masa={masa} onEspecie={abrirFicha} />
+
           <ZonasMasa zonas={zonas} idx={zonasIdx} comunidadesMasa={comunidadesMasa} verZona={verZona} contribuir={contribuirNormativa} nombre={masa.nombre} zonaAbierta={zonaAbierta} alAbrirZona={alAbrirZona} />
 
           <div className="pi-pestanas" role="tablist">
@@ -336,6 +385,7 @@ export default function PanelInfo({ masa, cerrar, especie, setEspecie, abrirFich
               </button>
             </div>
           )}
+          {compartirCaptura && <BotonCaptura onClick={compartirCaptura} nombre={masa.nombre} />}
         </div>
       )}
     </section>
@@ -343,7 +393,7 @@ export default function PanelInfo({ masa, cerrar, especie, setEspecie, abrirFich
 }
 
 /** Panel derecho para una zona de pesca cuya agua aún no está en el catálogo */
-export function PanelZona({ zona, zonasIdx, cerrar, plegado, setPlegado, grande, setGrande, verZona, contribuir }) {
+export function PanelZona({ zona, zonasIdx, cerrar, plegado, setPlegado, grande, setGrande, verZona, contribuir, compartirCaptura }) {
   const fuente = zonasIdx?.fuentes?.[zona.cc]
   const nombre = zona.rio || zona.nom
   const datos = [
@@ -375,7 +425,10 @@ export function PanelZona({ zona, zonasIdx, cerrar, plegado, setPlegado, grande,
       {!plegado && (
         <div className="pi-contenido">
           <div className="pi-masa">
-            <h3 className="pi-titulo" style={{ '--c': COLOR_ZONA[zona.cat] }}>{nombre}</h3>
+            <div className="pi-titulo-fila">
+              <h3 className="pi-titulo" style={{ '--c': COLOR_ZONA[zona.cat] }}>{nombre}</h3>
+              <BotonFavorito tipo="zona" refId={zona.id} nombre={zona.nom || nombre} />
+            </div>
             <dl className="pi-datos" style={{ '--cols': Math.ceil(datos.length / 2) }}>
               {datos.map((x) => (
                 <div key={x.clave} className="pi-dato">
@@ -404,8 +457,23 @@ export function PanelZona({ zona, zonasIdx, cerrar, plegado, setPlegado, grande,
               </button>
             </div>
           )}
+          {compartirCaptura && <BotonCaptura onClick={compartirCaptura} nombre={nombre} />}
         </div>
       )}
     </section>
+  )
+}
+
+/** Invitación a compartir la foto de una captura en esta agua */
+function BotonCaptura({ onClick, nombre }) {
+  return (
+    <button className="pi-captura" onClick={onClick}>
+      <IcoCamara width={20} height={20} />
+      <span>
+        <b>Comparte tu captura</b>
+        <small>Sube la foto de un pez que hayas pescado en {nombre}</small>
+      </span>
+      <span aria-hidden>›</span>
+    </button>
   )
 }
